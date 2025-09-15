@@ -9,12 +9,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
-    <!-- Chosen Palette: Warm Neutrals & Terracotta -->
-    <!-- Application Structure Plan: The application is designed as an interactive dashboard. The top section features clickable cards for common promotion types, allowing users to quickly get an overview. Clicking a card dynamically updates a central "Details" panel below, providing an immediate, focused analysis without navigation. This structure is chosen for its directness and interactivity, making comparison intuitive. The final, dedicated section provides a deep-dive analysis of point collection systems, using a radar chart for multi-dimensional comparison and detailed text for specifics, fulfilling the prompt's core requirement in a visually engaging way. This flow guides the user from a broad overview to a specific, deep analysis seamlessly. -->
-    <!-- Visualization & Content Choices: 
-        - Report Info: 5+ common promotion types. -> Goal: Inform, Organize. -> Viz/Presentation: Interactive HTML cards in a grid. -> Interaction: Click to update detail view. -> Justification: Allows users to self-select topics of interest, promoting exploration. -> Library/Method: Vanilla JS + Tailwind CSS.
-        - Report Info: In-depth analysis of point collection systems (Online vs. Paper). -> Goal: Compare, Analyze. -> Viz/Presentation: Radar Chart and side-by-side text pros/cons. -> Interaction: Chart tooltips on hover. -> Justification: A radar chart is excellent for comparing multiple qualitative/quantitative attributes (cost, data, loyalty) simultaneously in a compact format. The text provides the necessary detail to support the visual summary. -> Library/Method: Chart.js (Canvas).
-        - CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    
     <style>
         body {
             font-family: 'Noto Sans TC', sans-serif;
@@ -53,6 +49,16 @@
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
+        }
+        /* 修正：為新的圖示添加樣式 */
+        .promo-icon {
+            color: #BF5A5A; /* 給主圖示一個主題色 */
+            margin-bottom: 0.75rem;
+        }
+        .detail-icon {
+            display: inline-block;
+            margin-right: 0.5rem;
+            vertical-align: middle;
         }
     </style>
 </head>
@@ -175,11 +181,12 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
+            // *** 修正：將 icon 值從 Emoji 改為 Bootstrap Icons 的 HTML 標籤 ***
             const promotionsData = [
                 {
                     id: 'points',
                     title: '集點活動',
-                    icon: '⭐',
+                    icon: '<i class="bi bi-star-fill"></i>',
                     description: '消費集點兌換商品或折扣，培養顧客忠誠度的經典手法。',
                     details: {
                         target: '常客、在地居民',
@@ -190,7 +197,7 @@
                 {
                     id: 'set-menu',
                     title: '套餐優惠',
-                    icon: '������',
+                    icon: '<i class="bi bi-collection-fill"></i>',
                     description: '提供雙人、四人等組合套餐，簡化點餐流程並提升客單價。',
                     details: {
                         target: '家庭客、朋友聚餐',
@@ -201,7 +208,7 @@
                 {
                     id: 'check-in',
                     title: '社群打卡送好禮',
-                    icon: '������',
+                    icon: '<i class="bi bi-camera-fill"></i>',
                     description: '鼓勵顧客在社群媒體分享，換取餐點或折扣，達到病毒式行銷。',
                     details: {
                         target: '年輕客群、學生',
@@ -212,7 +219,7 @@
                 {
                     id: 'birthday',
                     title: '當月壽星優惠',
-                    icon: '������',
+                    icon: '<i class="bi bi-cake2-fill"></i>',
                     description: '提供壽星本人或整桌折扣/贈品，創造特殊日子的消費理由。',
                     details: {
                         target: '所有客群',
@@ -223,7 +230,7 @@
                 {
                     id: 'seasonal',
                     title: '季節限定/新品推廣',
-                    icon: '������',
+                    icon: '<i class="bi bi-flower1"></i>',
                     description: '推出季節性鍋底或食材，吸引顧客嘗鮮，保持品牌新鮮感。',
                     details: {
                         target: '追求新口味的顧客、常客',
@@ -234,7 +241,7 @@
                 {
                     id: 'voucher',
                     title: '發放現金抵用券',
-                    icon: '������️',
+                    icon: '<i class="bi bi-ticket-detailed-fill"></i>',
                     description: '消費後提供下次可使用的折價券，直接刺激顧客再次光臨。',
                     details: {
                         target: '新客、價格敏感客群',
@@ -255,7 +262,7 @@
                     card.className = 'promo-card bg-white rounded-lg p-5 border border-gray-200 cursor-pointer text-center';
                     card.dataset.id = promo.id;
                     card.innerHTML = `
-                        <div class="text-4xl mb-3">${promo.icon}</div>
+                        <div class="text-4xl promo-icon">${promo.icon}</div>
                         <h4 class="font-bold text-lg text-[#735F53]">${promo.title}</h4>
                         <p class="text-gray-600 text-sm mt-1">${promo.description}</p>
                     `;
@@ -277,20 +284,22 @@
                 detailsWrapper.classList.add('content-fade-in');
 
                 detailTitle.textContent = promo.title;
+                
+                // *** 修正：將細節說明的 icon 也換成 Bootstrap Icons ***
                 detailContent.innerHTML = `
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div class="bg-amber-50 p-3 rounded-lg">
-                            <h5 class="font-bold mb-1">������ 目標客群</h5>
+                            <h5 class="font-bold mb-1"><i class="bi bi-bullseye detail-icon"></i>目標客群</h5>
                             <p>${promo.details.target}</p>
                         </div>
                         <div class="bg-green-50 p-3 rounded-lg">
-                            <h5 class="font-bold mb-1">������ 優點</h5>
+                            <h5 class="font-bold mb-1"><i class="bi bi-hand-thumbs-up-fill detail-icon"></i>優點</h5>
                             <ul class="list-disc list-inside text-sm space-y-1">
                                 ${promo.details.pros.map(item => `<li>${item}</li>`).join('')}
                             </ul>
                         </div>
                         <div class="bg-red-50 p-3 rounded-lg">
-                            <h5 class="font-bold mb-1">������ 缺點</h5>
+                            <h5 class="font-bold mb-1"><i class="bi bi-hand-thumbs-down-fill detail-icon"></i>缺點</h5>
                             <ul class="list-disc list-inside text-sm space-y-1">
                                 ${promo.details.cons.map(item => `<li>${item}</li>`).join('')}
                             </ul>
@@ -405,4 +414,3 @@
     </script>
 </body>
 </html>
-
