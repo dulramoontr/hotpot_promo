@@ -14,101 +14,96 @@
     <style>
         body {
             font-family: 'Noto Sans TC', sans-serif;
-            background-color: #FDFBF8;
-            color: #4A4A4A;
         }
-        .chart-container {
-            position: relative;
-            width: 100%;
-            max-width: 600px;
-            margin-left: auto;
-            margin-right: auto;
-            height: 300px;
-            max-height: 450px;
+        
+        /* 液態玻璃 (Glassmorphism) 效果 */
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.08);
+            -webkit-backdrop-filter: blur(12px);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
         }
-        @media (min-width: 768px) {
-            .chart-container {
-                height: 400px;
-            }
-        }
+
         .promo-card {
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
         }
+
         .promo-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            transform: translateY(-8px);
+            box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.5);
+            background: rgba(255, 255, 255, 0.12);
         }
-        .promo-card.active {
-            transform: translateY(-2px);
-            box-shadow: 0 0 0 3px #E57373;
-            border-color: #E57373;
-        }
+        
+        /* 移除 active 狀態，因為現在改用 Modal */
+
         .content-fade-in {
             animation: fadeIn 0.5s ease-in-out;
         }
+
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
+            from { opacity: 0; transform: translateY(15px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        /* 修正：為新的圖示添加樣式 */
+
         .promo-icon {
-            color: #BF5A5A; /* 給主圖示一個主題色 */
+            color: #f9a8d4; /* 淺粉色圖示 */
             margin-bottom: 0.75rem;
         }
+
         .detail-icon {
             display: inline-block;
             margin-right: 0.5rem;
-            vertical-align: middle;
+            vertical-align: -2px;
+        }
+
+        /* Modal 專用樣式 */
+        .modal-overlay {
+            transition: opacity 0.3s ease;
+        }
+        .modal-panel {
+            transition: opacity 0.3s ease, transform 0.3s ease;
         }
     </style>
 </head>
-<body class="antialiased">
-    <div class="container mx-auto p-4 md:p-8">
+<body class="antialiased bg-gradient-to-br from-[#0f172a] to-[#1e293b] text-gray-200">
+    <div class="container mx-auto p-5 sm:p-6 md:p-8">
 
-        <header class="text-center mb-10">
-            <h1 class="text-3xl md:text-4xl font-bold text-[#BF5A5A]">台灣火鍋店行銷策略儀表板</h1>
-            <p class="text-lg text-gray-600 mt-2">針對在地客群 (客單價 NT$300-500) 之常見促銷方案分析</p>
+        <header class="text-center mb-12">
+            <h1 class="text-3xl md:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-pink-400 to-violet-400">台灣火鍋店行銷策略儀表板</h1>
+            <p class="text-lg text-slate-400 mt-3">針對在地客群 (客單價 NT$300-500) 之常見促銷方案分析</p>
         </header>
 
         <main>
             <section id="promo-overview" class="mb-12">
-                <h2 class="text-2xl font-bold text-center mb-6 text-[#735F53]">常見促銷方案總覽</h2>
-                <p class="text-center text-gray-600 mb-8 max-w-3xl mx-auto">
-                    為了在競爭激烈的火鍋市場中脫穎而出，店家針對在地客群設計了多種促銷活動。以下是幾種最常見的方案。點擊卡片以查看各方案的詳細分析，了解其操作方式、優點和挑戰。
+                <h2 class="text-2xl font-bold text-center mb-6 text-slate-300">常見促銷方案總覽</h2>
+                <p class="text-center text-slate-400 mb-8 max-w-3xl mx-auto">
+                    點擊下方任一卡片，查看該促銷方案的詳細分析，了解其操作方式、優點和挑戰。
                 </p>
                 <div id="promo-cards-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 </div>
             </section>
 
-            <section id="promo-details" class="bg-white rounded-xl shadow-lg p-6 md:p-8 min-h-[300px] mb-12">
-                <div id="details-content-wrapper">
-                    <h3 class="text-2xl font-bold text-[#735F53] mb-4" id="detail-title">請選擇一個促銷方案</h3>
-                    <div id="detail-content" class="text-gray-700 space-y-4">
-                        <p>點擊上方的任一卡片，即可在此處查看該促銷方案的詳細介紹、目標客群、優點與缺點分析。</p>
-                    </div>
-                </div>
-            </section>
-
             <section id="deep-dive" class="pt-8">
-                <h2 class="text-2xl font-bold text-center mb-6 text-[#735F53]">深度剖析：三大集點模式</h2>
-                <p class="text-center text-gray-600 mb-10 max-w-3xl mx-auto">
+                <h2 class="text-2xl font-bold text-center mb-6 text-slate-300">深度剖析：三大集點模式</h2>
+                <p class="text-center text-slate-400 mb-10 max-w-3xl mx-auto">
                     集點活動是培養顧客忠誠度的經典手法。然而，執行方式的選擇——LINE、iCHEF 或傳統紙本——將深刻影響成本、顧客體驗與數據價值。以下的圖表與分析將深入比較三者的差異。
                 </p>
 
-                <div class="bg-white rounded-xl shadow-lg p-6 md:p-8 mb-8">
-                    <h3 class="text-xl font-bold text-center mb-6 text-[#BF5A5A]">集點方式比較：LINE vs. iCHEF vs. 紙本</h3>
-                    <div class="chart-container">
+                <div class="glass-effect rounded-xl p-6 md:p-8 mb-8">
+                    <h3 class="text-xl font-bold text-center mb-6 text-pink-400">集點方式比較：LINE vs. iCHEF vs. 紙本</h3>
+                    <div class="relative w-full max-w-lg mx-auto h-80 md:h-96">
                         <canvas id="loyaltyChart"></canvas>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                    <article class="bg-white rounded-xl shadow-lg p-6 flex flex-col">
-                        <h4 class="text-xl font-bold text-[#00B900] mb-4 text-center">LINE 官方帳號集點</h4>
+                     <article class="glass-effect rounded-xl p-6 flex flex-col">
+                        <h4 class="text-xl font-bold text-green-400 mb-4 text-center">LINE 官方帳號集點</h4>
                         <div class="space-y-4 flex-grow">
                             <div>
-                                <h5 class="font-bold text-green-600">優點</h5>
-                                <ul class="list-disc list-inside text-gray-700 mt-2 space-y-1">
+                                <h5 class="font-bold text-green-300">優點</h5>
+                                <ul class="list-disc list-inside text-slate-300 mt-2 space-y-1">
                                     <li><strong>高觸及率：</strong>台灣用戶普及率高，能輕易接觸多數顧客。</li>
                                     <li><strong>主動推播：</strong>可直接發送優惠券、新品通知，喚醒沉睡客。</li>
                                     <li><strong>互動性強：</strong>可結合優惠券、小遊戲、問卷，玩法多元。</li>
@@ -116,8 +111,8 @@
                                 </ul>
                             </div>
                             <div>
-                                <h5 class="font-bold text-red-600">缺點</h5>
-                                <ul class="list-disc list-inside text-gray-700 mt-2 space-y-1">
+                                <h5 class="font-bold text-red-400">缺點</h5>
+                                <ul class="list-disc list-inside text-slate-300 mt-2 space-y-1">
                                     <li><strong>訊息成本：</strong>推播訊息有則數限制，超量需付費。</li>
                                     <li><strong>封鎖風險：</strong>過度推播可能引起反感，導致顧客封鎖。</li>
                                     <li><strong>數據較淺：</strong>較難與詳細的消費品項直接掛鉤。</li>
@@ -125,12 +120,12 @@
                             </div>
                         </div>
                     </article>
-                    <article class="bg-white rounded-xl shadow-lg p-6 flex flex-col">
-                        <h4 class="text-xl font-bold text-[#4A90E2] mb-4 text-center">iCHEF POS 系統集點</h4>
+                    <article class="glass-effect rounded-xl p-6 flex flex-col">
+                        <h4 class="text-xl font-bold text-sky-400 mb-4 text-center">iCHEF POS 系統集點</h4>
                         <div class="space-y-4 flex-grow">
                             <div>
-                                <h5 class="font-bold text-green-600">優點</h5>
-                                <ul class="list-disc list-inside text-gray-700 mt-2 space-y-1">
+                                <h5 class="font-bold text-green-300">優點</h5>
+                                <ul class="list-disc list-inside text-slate-300 mt-2 space-y-1">
                                     <li><strong>數據整合深：</strong>集點與消費紀錄完全整合，可分析顧客菜色偏好。</li>
                                     <li><strong>流程自動化：</strong>結帳時自動累點、折抵，快速無誤。</li>
                                     <li><strong>精準再行銷：</strong>可針對特定消費習慣的顧客群發送專屬優惠。</li>
@@ -138,8 +133,8 @@
                                 </ul>
                             </div>
                             <div>
-                                <h5 class="font-bold text-red-600">缺點</h5>
-                                <ul class="list-disc list-inside text-gray-700 mt-2 space-y-1">
+                                <h5 class="font-bold text-red-400">缺點</h5>
+                                <ul class="list-disc list-inside text-slate-300 mt-2 space-y-1">
                                     <li><strong>系統依賴性高：</strong>需導入 iCHEF 整套 POS 系統，成本較高。</li>
                                     <li><strong>觸及被動：</strong>主要在店內互動，較難主動聯繫未回訪顧客。</li>
                                     <li><strong>品牌獨立性：</strong>會員系統附屬於 POS，品牌感較弱。</li>
@@ -147,12 +142,12 @@
                             </div>
                         </div>
                     </article>
-                    <article class="bg-white rounded-xl shadow-lg p-6 flex flex-col">
-                        <h4 class="text-xl font-bold text-[#735F53] mb-4 text-center">傳統紙本集點卡</h4>
+                    <article class="glass-effect rounded-xl p-6 flex flex-col">
+                        <h4 class="text-xl font-bold text-slate-400 mb-4 text-center">傳統紙本集點卡</h4>
                         <div class="space-y-4 flex-grow">
                             <div>
-                                <h5 class="font-bold text-green-600">優點</h5>
-                                <ul class="list-disc list-inside text-gray-700 mt-2 space-y-1">
+                                <h5 class="font-bold text-green-300">優點</h5>
+                                <ul class="list-disc list-inside text-slate-300 mt-2 space-y-1">
                                     <li><strong>成本極低：</strong>只需印刷費用，無月租或系統建置費。</li>
                                     <li><strong>操作直觀：</strong>蓋章即可，無任何科技門檻，全員適用。</li>
                                     <li><strong>具人情味：</strong>實體卡片的互動與手感，建立情感連結。</li>
@@ -160,8 +155,8 @@
                                </ul>
                             </div>
                             <div>
-                                <h5 class="font-bold text-red-600">缺點</h5>
-                                <ul class="list-disc list-inside text-gray-700 mt-2 space-y-1">
+                                <h5 class="font-bold text-red-400">缺點</h5>
+                                <ul class="list-disc list-inside text-slate-300 mt-2 space-y-1">
                                     <li><strong>數據追蹤困難：</strong>無法收集顧客資訊，成效難以評估。</li>
                                     <li><strong>顧客易遺失：</strong>卡片遺失或忘記帶，會降低集點意願。</li>
                                     <li><strong>行銷效益有限：</strong>無法做任何後續的再行銷。</li>
@@ -174,14 +169,28 @@
             </section>
         </main>
 
-        <footer class="text-center mt-12 py-4 border-t border-gray-200">
-            <p class="text-gray-500">分析報告 &copy; 2025</p>
+        <footer class="text-center mt-12 py-4 border-t border-slate-700">
+            <p class="text-slate-500">分析報告 &copy; 2025</p>
         </footer>
     </div>
 
+    <div id="promo-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 hidden">
+        <div id="modal-overlay" class="absolute inset-0 bg-black/60 modal-overlay"></div>
+        
+        <div id="modal-panel" class="glass-effect rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto relative p-6 md:p-8 modal-panel">
+            <button id="modal-close-btn" class="absolute top-4 right-4 text-slate-400 hover:text-white transition">
+                <i class="bi bi-x-lg text-2xl"></i>
+            </button>
+            
+            <h3 class="text-2xl md:text-3xl font-bold text-slate-200 mb-6" id="modal-title"></h3>
+            <div id="modal-content" class="text-slate-300 space-y-4">
+                </div>
+        </div>
+    </div>
+
+
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            // *** 修正：將 icon 值從 Emoji 改為 Bootstrap Icons 的 HTML 標籤 ***
             const promotionsData = [
                 {
                     id: 'points',
@@ -252,64 +261,90 @@
             ];
 
             const cardsContainer = document.getElementById('promo-cards-container');
-            const detailTitle = document.getElementById('detail-title');
-            const detailContent = document.getElementById('detail-content');
-            const detailsWrapper = document.getElementById('details-content-wrapper');
+            
+            // Modal 相關元素
+            const modal = document.getElementById('promo-modal');
+            const modalOverlay = document.getElementById('modal-overlay');
+            const modalPanel = document.getElementById('modal-panel');
+            const modalTitle = document.getElementById('modal-title');
+            const modalContent = document.getElementById('modal-content');
+            const modalCloseBtn = document.getElementById('modal-close-btn');
 
             function renderCards() {
+                cardsContainer.innerHTML = ''; // 清空容器
                 promotionsData.forEach(promo => {
                     const card = document.createElement('div');
-                    card.className = 'promo-card bg-white rounded-lg p-5 border border-gray-200 cursor-pointer text-center';
+                    card.className = 'promo-card glass-effect rounded-xl p-5 cursor-pointer text-center';
                     card.dataset.id = promo.id;
                     card.innerHTML = `
                         <div class="text-4xl promo-icon">${promo.icon}</div>
-                        <h4 class="font-bold text-lg text-[#735F53]">${promo.title}</h4>
-                        <p class="text-gray-600 text-sm mt-1">${promo.description}</p>
+                        <h4 class="font-bold text-lg text-slate-200">${promo.title}</h4>
+                        <p class="text-slate-400 text-sm mt-1">${promo.description}</p>
                     `;
                     card.addEventListener('click', () => handleCardClick(promo.id));
                     cardsContainer.appendChild(card);
                 });
             }
-
-            function handleCardClick(id) {
-                const promo = promotionsData.find(p => p.id === id);
-                if (!promo) return;
-
-                document.querySelectorAll('.promo-card').forEach(card => {
-                    card.classList.toggle('active', card.dataset.id === id);
-                });
-                
-                detailsWrapper.classList.remove('content-fade-in');
-                void detailsWrapper.offsetWidth; 
-                detailsWrapper.classList.add('content-fade-in');
-
-                detailTitle.textContent = promo.title;
-                
-                // *** 修正：將細節說明的 icon 也換成 Bootstrap Icons ***
-                detailContent.innerHTML = `
+            
+            // --- Modal 邏輯 ---
+            function openModal(promo) {
+                modalTitle.textContent = promo.title;
+                modalContent.innerHTML = `
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div class="bg-amber-50 p-3 rounded-lg">
-                            <h5 class="font-bold mb-1"><i class="bi bi-bullseye detail-icon"></i>目標客群</h5>
-                            <p>${promo.details.target}</p>
+                        <div class="bg-slate-500/20 p-4 rounded-lg">
+                            <h5 class="font-bold mb-2 text-amber-300"><i class="bi bi-bullseye detail-icon"></i>目標客群</h5>
+                            <p class="text-sm">${promo.details.target}</p>
                         </div>
-                        <div class="bg-green-50 p-3 rounded-lg">
-                            <h5 class="font-bold mb-1"><i class="bi bi-hand-thumbs-up-fill detail-icon"></i>優點</h5>
+                        <div class="bg-slate-500/20 p-4 rounded-lg">
+                            <h5 class="font-bold mb-2 text-green-300"><i class="bi bi-hand-thumbs-up-fill detail-icon"></i>優點</h5>
                             <ul class="list-disc list-inside text-sm space-y-1">
                                 ${promo.details.pros.map(item => `<li>${item}</li>`).join('')}
                             </ul>
                         </div>
-                        <div class="bg-red-50 p-3 rounded-lg">
-                            <h5 class="font-bold mb-1"><i class="bi bi-hand-thumbs-down-fill detail-icon"></i>缺點</h5>
+                        <div class="bg-slate-500/20 p-4 rounded-lg">
+                            <h5 class="font-bold mb-2 text-red-400"><i class="bi bi-hand-thumbs-down-fill detail-icon"></i>缺點</h5>
                             <ul class="list-disc list-inside text-sm space-y-1">
                                 ${promo.details.cons.map(item => `<li>${item}</li>`).join('')}
                             </ul>
                         </div>
                     </div>
                 `;
+                
+                modal.classList.remove('hidden');
+                // 觸發動畫
+                modalOverlay.classList.remove('opacity-0');
+                modalPanel.classList.remove('opacity-0', 'scale-95');
             }
+
+            function closeModal() {
+                modalOverlay.classList.add('opacity-0');
+                modalPanel.classList.add('opacity-0', 'scale-95');
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                }, 300); // 等待動畫結束
+            }
+
+            function handleCardClick(id) {
+                const promo = promotionsData.find(p => p.id === id);
+                if (promo) {
+                    openModal(promo);
+                }
+            }
+
+            // --- 事件監聽 ---
+            modalOverlay.addEventListener('click', closeModal);
+            modalCloseBtn.addEventListener('click', closeModal);
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+                    closeModal();
+                }
+            });
+
 
             function renderChart() {
                 const ctx = document.getElementById('loyaltyChart').getContext('2d');
+                const textColor = '#cbd5e1'; // slate-300
+
                 new Chart(ctx, {
                     type: 'radar',
                     data: {
@@ -318,35 +353,35 @@
                             {
                                 label: 'LINE 官方帳號',
                                 data: [3, 5, 4, 4, 5, 5],
-                                backgroundColor: 'rgba(0, 185, 0, 0.2)',
-                                borderColor: 'rgba(0, 185, 0, 1)',
+                                backgroundColor: 'rgba(74, 222, 128, 0.2)',
+                                borderColor: 'rgba(74, 222, 128, 1)',
                                 borderWidth: 2,
-                                pointBackgroundColor: 'rgba(0, 185, 0, 1)',
+                                pointBackgroundColor: 'rgba(74, 222, 128, 1)',
                                 pointBorderColor: '#fff',
                                 pointHoverBackgroundColor: '#fff',
-                                pointHoverBorderColor: 'rgba(0, 185, 0, 1)'
+                                pointHoverBorderColor: 'rgba(74, 222, 128, 1)'
                             },
                             {
                                 label: 'iCHEF POS 系統',
                                 data: [2, 4, 5, 5, 5, 5],
-                                backgroundColor: 'rgba(74, 144, 226, 0.2)',
-                                borderColor: 'rgba(74, 144, 226, 1)',
+                                backgroundColor: 'rgba(56, 189, 248, 0.2)',
+                                borderColor: 'rgba(56, 189, 248, 1)',
                                 borderWidth: 2,
-                                pointBackgroundColor: 'rgba(74, 144, 226, 1)',
+                                pointBackgroundColor: 'rgba(56, 189, 248, 1)',
                                 pointBorderColor: '#fff',
                                 pointHoverBackgroundColor: '#fff',
-                                pointHoverBorderColor: 'rgba(74, 144, 226, 1)'
+                                pointHoverBorderColor: 'rgba(56, 189, 248, 1)'
                             },
                             {
                                 label: '紙本集點',
                                 data: [5, 3, 1, 3, 2, 2],
-                                backgroundColor: 'rgba(128, 128, 128, 0.2)',
-                                borderColor: 'rgba(128, 128, 128, 1)',
+                                backgroundColor: 'rgba(148, 163, 184, 0.2)',
+                                borderColor: 'rgba(148, 163, 184, 1)',
                                 borderWidth: 2,
-                                pointBackgroundColor: 'rgba(128, 128, 128, 1)',
+                                pointBackgroundColor: 'rgba(148, 163, 184, 1)',
                                 pointBorderColor: '#fff',
                                 pointHoverBackgroundColor: '#fff',
-                                pointHoverBorderColor: 'rgba(128, 128, 128, 1)'
+                                pointHoverBorderColor: 'rgba(148, 163, 184, 1)'
                             }
                         ]
                     },
@@ -357,59 +392,37 @@
                             r: {
                                 beginAtZero: true,
                                 max: 5,
-                                pointLabels: {
-                                    font: {
-                                        size: 14,
-                                        family: "'Noto Sans TC', sans-serif"
-                                    }
-                                },
+                                pointLabels: { color: textColor, font: { size: 14, family: "'Noto Sans TC', sans-serif" }},
                                 ticks: {
                                     stepSize: 1,
                                     backdropColor: 'rgba(0,0,0,0)',
+                                    color: textColor,
                                     callback: function(value) {
                                        if (value === 0) return '低';
                                        if (value === 5) return '高';
                                        return '';
                                     }
                                 },
-                                grid: {
-                                    color: 'rgba(0, 0, 0, 0.05)'
-                                }
+                                grid: { color: 'rgba(255, 255, 255, 0.15)' }
                             }
                         },
                         plugins: {
                             legend: {
                                 position: 'top',
-                                labels: {
-                                    font: {
-                                        size: 14,
-                                        family: "'Noto Sans TC', sans-serif"
-                                    }
-                                }
+                                labels: { color: textColor, font: { size: 14, family: "'Noto Sans TC', sans-serif" }}
                             },
                             tooltip: {
-                                callbacks: {
-                                    label: function(context) {
-                                        let label = context.dataset.label || '';
-                                        if (label) {
-                                            label += ': ';
-                                        }
-                                        label += context.formattedValue + '分';
-                                        return label;
-                                    }
-                                }
+                                titleFont: { family: "'Noto Sans TC', sans-serif" },
+                                bodyFont: { family: "'Noto Sans TC', sans-serif" }
                             }
                         }
                     }
                 });
             }
 
+            // --- 初始化 ---
             renderCards();
             renderChart();
-
-            if (promotionsData.length > 0) {
-                 handleCardClick(promotionsData[0].id);
-            }
         });
     </script>
 </body>
