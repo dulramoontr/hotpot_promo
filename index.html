@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>台灣火鍋店行銷策略儀表板</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals & Terracotta -->
+    <!-- Application Structure Plan: The application is designed as an interactive dashboard. The top section features clickable cards for common promotion types, allowing users to quickly get an overview. Clicking a card dynamically updates a central "Details" panel below, providing an immediate, focused analysis without navigation. This structure is chosen for its directness and interactivity, making comparison intuitive. The final, dedicated section provides a deep-dive analysis of point collection systems, using a radar chart for multi-dimensional comparison and detailed text for specifics, fulfilling the prompt's core requirement in a visually engaging way. This flow guides the user from a broad overview to a specific, deep analysis seamlessly. -->
+    <!-- Visualization & Content Choices: 
+        - Report Info: 5+ common promotion types. -> Goal: Inform, Organize. -> Viz/Presentation: Interactive HTML cards in a grid. -> Interaction: Click to update detail view. -> Justification: Allows users to self-select topics of interest, promoting exploration. -> Library/Method: Vanilla JS + Tailwind CSS.
+        - Report Info: In-depth analysis of point collection systems (Online vs. Paper). -> Goal: Compare, Analyze. -> Viz/Presentation: Radar Chart and side-by-side text pros/cons. -> Interaction: Chart tooltips on hover. -> Justification: A radar chart is excellent for comparing multiple qualitative/quantitative attributes (cost, data, loyalty) simultaneously in a compact format. The text provides the necessary detail to support the visual summary. -> Library/Method: Chart.js (Canvas).
+        - CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #FDFBF8;
+            color: #4A4A4A;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 450px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .promo-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .promo-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .promo-card.active {
+            transform: translateY(-2px);
+            box-shadow: 0 0 0 3px #E57373;
+            border-color: #E57373;
+        }
+        .content-fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <div class="container mx-auto p-4 md:p-8">
+
+        <header class="text-center mb-10">
+            <h1 class="text-3xl md:text-4xl font-bold text-[#BF5A5A]">台灣火鍋店行銷策略儀表板</h1>
+            <p class="text-lg text-gray-600 mt-2">針對在地客群 (客單價 NT$300-500) 之常見促銷方案分析</p>
+        </header>
+
+        <main>
+            <section id="promo-overview" class="mb-12">
+                <h2 class="text-2xl font-bold text-center mb-6 text-[#735F53]">常見促銷方案總覽</h2>
+                <p class="text-center text-gray-600 mb-8 max-w-3xl mx-auto">
+                    為了在競爭激烈的火鍋市場中脫穎而出，店家針對在地客群設計了多種促銷活動。以下是幾種最常見的方案。點擊卡片以查看各方案的詳細分析，了解其操作方式、優點和挑戰。
+                </p>
+                <div id="promo-cards-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                </div>
+            </section>
+
+            <section id="promo-details" class="bg-white rounded-xl shadow-lg p-6 md:p-8 min-h-[300px] mb-12">
+                <div id="details-content-wrapper">
+                    <h3 class="text-2xl font-bold text-[#735F53] mb-4" id="detail-title">請選擇一個促銷方案</h3>
+                    <div id="detail-content" class="text-gray-700 space-y-4">
+                        <p>點擊上方的任一卡片，即可在此處查看該促銷方案的詳細介紹、目標客群、優點與缺點分析。</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="deep-dive" class="pt-8">
+                <h2 class="text-2xl font-bold text-center mb-6 text-[#735F53]">深度剖析：三大集點模式</h2>
+                <p class="text-center text-gray-600 mb-10 max-w-3xl mx-auto">
+                    集點活動是培養顧客忠誠度的經典手法。然而，執行方式的選擇——LINE、iCHEF 或傳統紙本——將深刻影響成本、顧客體驗與數據價值。以下的圖表與分析將深入比較三者的差異。
+                </p>
+
+                <div class="bg-white rounded-xl shadow-lg p-6 md:p-8 mb-8">
+                    <h3 class="text-xl font-bold text-center mb-6 text-[#BF5A5A]">集點方式比較：LINE vs. iCHEF vs. 紙本</h3>
+                    <div class="chart-container">
+                        <canvas id="loyaltyChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <article class="bg-white rounded-xl shadow-lg p-6 flex flex-col">
+                        <h4 class="text-xl font-bold text-[#00B900] mb-4 text-center">LINE 官方帳號集點</h4>
+                        <div class="space-y-4 flex-grow">
+                            <div>
+                                <h5 class="font-bold text-green-600">優點</h5>
+                                <ul class="list-disc list-inside text-gray-700 mt-2 space-y-1">
+                                    <li><strong>高觸及率：</strong>台灣用戶普及率高，能輕易接觸多數顧客。</li>
+                                    <li><strong>主動推播：</strong>可直接發送優惠券、新品通知，喚醒沉睡客。</li>
+                                    <li><strong>互動性強：</strong>可結合優惠券、小遊戲、問卷，玩法多元。</li>
+                                    <li><strong>建立品牌社群：</strong>將顧客轉化為好友，建立長期溝通管道。</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h5 class="font-bold text-red-600">缺點</h5>
+                                <ul class="list-disc list-inside text-gray-700 mt-2 space-y-1">
+                                    <li><strong>訊息成本：</strong>推播訊息有則數限制，超量需付費。</li>
+                                    <li><strong>封鎖風險：</strong>過度推播可能引起反感，導致顧客封鎖。</li>
+                                    <li><strong>數據較淺：</strong>較難與詳細的消費品項直接掛鉤。</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </article>
+                    <article class="bg-white rounded-xl shadow-lg p-6 flex flex-col">
+                        <h4 class="text-xl font-bold text-[#4A90E2] mb-4 text-center">iCHEF POS 系統集點</h4>
+                        <div class="space-y-4 flex-grow">
+                            <div>
+                                <h5 class="font-bold text-green-600">優點</h5>
+                                <ul class="list-disc list-inside text-gray-700 mt-2 space-y-1">
+                                    <li><strong>數據整合深：</strong>集點與消費紀錄完全整合，可分析顧客菜色偏好。</li>
+                                    <li><strong>流程自動化：</strong>結帳時自動累點、折抵，快速無誤。</li>
+                                    <li><strong>精準再行銷：</strong>可針對特定消費習慣的顧客群發送專屬優惠。</li>
+                                    <li><strong>會員分級：</strong>易於建立 VIP 制度，給予忠誠顧客尊榮感。</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h5 class="font-bold text-red-600">缺點</h5>
+                                <ul class="list-disc list-inside text-gray-700 mt-2 space-y-1">
+                                    <li><strong>系統依賴性高：</strong>需導入 iCHEF 整套 POS 系統，成本較高。</li>
+                                    <li><strong>觸及被動：</strong>主要在店內互動，較難主動聯繫未回訪顧客。</li>
+                                    <li><strong>品牌獨立性：</strong>會員系統附屬於 POS，品牌感較弱。</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </article>
+                    <article class="bg-white rounded-xl shadow-lg p-6 flex flex-col">
+                        <h4 class="text-xl font-bold text-[#735F53] mb-4 text-center">傳統紙本集點卡</h4>
+                        <div class="space-y-4 flex-grow">
+                            <div>
+                                <h5 class="font-bold text-green-600">優點</h5>
+                                <ul class="list-disc list-inside text-gray-700 mt-2 space-y-1">
+                                    <li><strong>成本極低：</strong>只需印刷費用，無月租或系統建置費。</li>
+                                    <li><strong>操作直觀：</strong>蓋章即可，無任何科技門檻，全員適用。</li>
+                                    <li><strong>具人情味：</strong>實體卡片的互動與手感，建立情感連結。</li>
+                                    <li><strong>快速導入：</strong>設計好即可馬上開始執行。</li>
+                               </ul>
+                            </div>
+                            <div>
+                                <h5 class="font-bold text-red-600">缺點</h5>
+                                <ul class="list-disc list-inside text-gray-700 mt-2 space-y-1">
+                                    <li><strong>數據追蹤困難：</strong>無法收集顧客資訊，成效難以評估。</li>
+                                    <li><strong>顧客易遺失：</strong>卡片遺失或忘記帶，會降低集點意願。</li>
+                                    <li><strong>行銷效益有限：</strong>無法做任何後續的再行銷。</li>
+                                    <li><strong>容易偽造：</strong>印章或貼紙有被仿冒的風險。</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </section>
+        </main>
+
+        <footer class="text-center mt-12 py-4 border-t border-gray-200">
+            <p class="text-gray-500">分析報告 &copy; 2025</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const promotionsData = [
+                {
+                    id: 'points',
+                    title: '集點活動',
+                    icon: '⭐',
+                    description: '消費集點兌換商品或折扣，培養顧客忠誠度的經典手法。',
+                    details: {
+                        target: '常客、在地居民',
+                        pros: ['有效提升回訪率', '建立長期顧客關係', '可延伸為會員制度'],
+                        cons: ['需要時間發酵', '獎勵吸引力是關鍵', '執行方式影響成效甚鉅']
+                    }
+                },
+                {
+                    id: 'set-menu',
+                    title: '套餐優惠',
+                    icon: '������',
+                    description: '提供雙人、四人等組合套餐，簡化點餐流程並提升客單價。',
+                    details: {
+                        target: '家庭客、朋友聚餐',
+                        pros: ['有效提升客單價', '簡化點餐決策過程', '方便廚房備料與出餐'],
+                        cons: ['套餐內容需定期更新', '彈性較低，可能不符個人需求']
+                    }
+                },
+                {
+                    id: 'check-in',
+                    title: '社群打卡送好禮',
+                    icon: '������',
+                    description: '鼓勵顧客在社群媒體分享，換取餐點或折扣，達到病毒式行銷。',
+                    details: {
+                        target: '年輕客群、學生',
+                        pros: ['低成本的社群曝光', '快速增加品牌知名度', '創造網路聲量'],
+                        cons: ['效果難以量化', '贈品質量影響觀感', '可能吸引到非目標客群']
+                    }
+                },
+                {
+                    id: 'birthday',
+                    title: '當月壽星優惠',
+                    icon: '������',
+                    description: '提供壽星本人或整桌折扣/贈品，創造特殊日子的消費理由。',
+                    details: {
+                        target: '所有客群',
+                        pros: ['創造記憶點與好感度', '吸引慶生聚餐訂位', '高機會帶來多人消費'],
+                        cons: ['需核對證件，增加作業流程', '優惠內容要有吸引力']
+                    }
+                },
+                {
+                    id: 'seasonal',
+                    title: '季節限定/新品推廣',
+                    icon: '������',
+                    description: '推出季節性鍋底或食材，吸引顧客嘗鮮，保持品牌新鮮感。',
+                    details: {
+                        target: '追求新口味的顧客、常客',
+                        pros: ['創造話題性與新鮮感', '測試市場對新產品的反應', '可搭配較高的定價'],
+                        cons: ['需投入研發成本', '食材供應可能不穩定', '行銷宣傳需到位']
+                    }
+                },
+                {
+                    id: 'voucher',
+                    title: '發放現金抵用券',
+                    icon: '������️',
+                    description: '消費後提供下次可使用的折價券，直接刺激顧客再次光臨。',
+                    details: {
+                        target: '新客、價格敏感客群',
+                        pros: ['刺激回訪意願直接有效', '可設定消費門檻，確保利潤', '發放與回收易於追蹤'],
+                        cons: ['可能養成顧客沒折扣不來的習慣', '侵蝕利潤，需精算成本']
+                    }
+                }
+            ];
+
+            const cardsContainer = document.getElementById('promo-cards-container');
+            const detailTitle = document.getElementById('detail-title');
+            const detailContent = document.getElementById('detail-content');
+            const detailsWrapper = document.getElementById('details-content-wrapper');
+
+            function renderCards() {
+                promotionsData.forEach(promo => {
+                    const card = document.createElement('div');
+                    card.className = 'promo-card bg-white rounded-lg p-5 border border-gray-200 cursor-pointer text-center';
+                    card.dataset.id = promo.id;
+                    card.innerHTML = `
+                        <div class="text-4xl mb-3">${promo.icon}</div>
+                        <h4 class="font-bold text-lg text-[#735F53]">${promo.title}</h4>
+                        <p class="text-gray-600 text-sm mt-1">${promo.description}</p>
+                    `;
+                    card.addEventListener('click', () => handleCardClick(promo.id));
+                    cardsContainer.appendChild(card);
+                });
+            }
+
+            function handleCardClick(id) {
+                const promo = promotionsData.find(p => p.id === id);
+                if (!promo) return;
+
+                document.querySelectorAll('.promo-card').forEach(card => {
+                    card.classList.toggle('active', card.dataset.id === id);
+                });
+                
+                detailsWrapper.classList.remove('content-fade-in');
+                void detailsWrapper.offsetWidth; 
+                detailsWrapper.classList.add('content-fade-in');
+
+                detailTitle.textContent = promo.title;
+                detailContent.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-amber-50 p-3 rounded-lg">
+                            <h5 class="font-bold mb-1">������ 目標客群</h5>
+                            <p>${promo.details.target}</p>
+                        </div>
+                        <div class="bg-green-50 p-3 rounded-lg">
+                            <h5 class="font-bold mb-1">������ 優點</h5>
+                            <ul class="list-disc list-inside text-sm space-y-1">
+                                ${promo.details.pros.map(item => `<li>${item}</li>`).join('')}
+                            </ul>
+                        </div>
+                        <div class="bg-red-50 p-3 rounded-lg">
+                            <h5 class="font-bold mb-1">������ 缺點</h5>
+                            <ul class="list-disc list-inside text-sm space-y-1">
+                                ${promo.details.cons.map(item => `<li>${item}</li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                `;
+            }
+
+            function renderChart() {
+                const ctx = document.getElementById('loyaltyChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'radar',
+                    data: {
+                        labels: ['執行成本', '顧客黏著度', '數據能力', '使用便利性', '品牌形象', '遺失風險'],
+                        datasets: [
+                            {
+                                label: 'LINE 官方帳號',
+                                data: [3, 5, 4, 4, 5, 5],
+                                backgroundColor: 'rgba(0, 185, 0, 0.2)',
+                                borderColor: 'rgba(0, 185, 0, 1)',
+                                borderWidth: 2,
+                                pointBackgroundColor: 'rgba(0, 185, 0, 1)',
+                                pointBorderColor: '#fff',
+                                pointHoverBackgroundColor: '#fff',
+                                pointHoverBorderColor: 'rgba(0, 185, 0, 1)'
+                            },
+                            {
+                                label: 'iCHEF POS 系統',
+                                data: [2, 4, 5, 5, 5, 5],
+                                backgroundColor: 'rgba(74, 144, 226, 0.2)',
+                                borderColor: 'rgba(74, 144, 226, 1)',
+                                borderWidth: 2,
+                                pointBackgroundColor: 'rgba(74, 144, 226, 1)',
+                                pointBorderColor: '#fff',
+                                pointHoverBackgroundColor: '#fff',
+                                pointHoverBorderColor: 'rgba(74, 144, 226, 1)'
+                            },
+                            {
+                                label: '紙本集點',
+                                data: [5, 3, 1, 3, 2, 2],
+                                backgroundColor: 'rgba(128, 128, 128, 0.2)',
+                                borderColor: 'rgba(128, 128, 128, 1)',
+                                borderWidth: 2,
+                                pointBackgroundColor: 'rgba(128, 128, 128, 1)',
+                                pointBorderColor: '#fff',
+                                pointHoverBackgroundColor: '#fff',
+                                pointHoverBorderColor: 'rgba(128, 128, 128, 1)'
+                            }
+                        ]
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        responsive: true,
+                        scales: {
+                            r: {
+                                beginAtZero: true,
+                                max: 5,
+                                pointLabels: {
+                                    font: {
+                                        size: 14,
+                                        family: "'Noto Sans TC', sans-serif"
+                                    }
+                                },
+                                ticks: {
+                                    stepSize: 1,
+                                    backdropColor: 'rgba(0,0,0,0)',
+                                    callback: function(value) {
+                                       if (value === 0) return '低';
+                                       if (value === 5) return '高';
+                                       return '';
+                                    }
+                                },
+                                grid: {
+                                    color: 'rgba(0, 0, 0, 0.05)'
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: {
+                                    font: {
+                                        size: 14,
+                                        family: "'Noto Sans TC', sans-serif"
+                                    }
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.dataset.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        label += context.formattedValue + '分';
+                                        return label;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            renderCards();
+            renderChart();
+
+            if (promotionsData.length > 0) {
+                 handleCardClick(promotionsData[0].id);
+            }
+        });
+    </script>
+</body>
+</html>
+
